@@ -451,3 +451,34 @@ h3 {
     opacity: 1;
   }
 }
+
+/* ============================================
+   BORDERLESS WORDMARK
+   The name runs out of its box. The box line passes behind the letters,
+   which are cut out of it by a stroke in the page color.
+   ============================================ */
+.bl-mark {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+  padding-left: 0.24em;
+}
+.bl-mark::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -0.2em;
+  bottom: -0.24em;
+  width: calc(100% - 0.92em);
+  border: max(1.2px, 0.036em) solid currentColor;
+}
+.bl-mark b {
+  position: relative;
+  font-weight: inherit;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.3em var(--page-bg, var(--paper));
+}
+/* The icon is a dark square; on a dark page it turns light. */
+[data-theme="dark"] .bl-icon {
+  filter: invert(1) hue-rotate(180deg);
+}

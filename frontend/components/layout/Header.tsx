@@ -30,7 +30,7 @@ export function Header() {
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
     // A project's own page sits under Projects.
-    if (href === "/projects" && pathname.startsWith("/pianke")) return true;
+    if (href === "/projects" && ["/pianke", "/borderless"].some((page) => pathname.startsWith(page))) return true;
     return pathname.startsWith(href);
   };
 
