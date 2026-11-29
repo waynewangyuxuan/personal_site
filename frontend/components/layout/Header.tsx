@@ -37,6 +37,8 @@ export function Header() {
   return (
     <motion.header
       className="fixed top-0 left-0 right-0 z-50 page-container"
+      // The Borderless page runs ink blocks under the header, so the header keeps the page color.
+      style={pathname.startsWith("/borderless") ? { backgroundColor: "var(--page-bg)" } : undefined}
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
