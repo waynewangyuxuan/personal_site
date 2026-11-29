@@ -9,7 +9,7 @@ const info = {
   timeline: [
     {
       period: "Jun 2026 - Sep 2026",
-      company: { en: "TikTok", zh: "TikTok" },
+      company: { en: "TikTok Ads", zh: "TikTok Ads" },
       role: {
         en: "TikTok Ads customer support agent · San Jose",
         zh: "TikTok Ads 客服 Agent · San Jose",
@@ -21,7 +21,7 @@ const info = {
     },
     {
       period: "Jun 2025 - Sep 2025",
-      company: { en: "TikTok Ads", zh: "TikTok Ads" },
+      company: { en: "ByteDance", zh: "字节跳动" },
       role: { en: "Software Engineer Intern", zh: "软件工程实习" },
       description: {
         en: "AI that answers 'how's my ad doing?'",
