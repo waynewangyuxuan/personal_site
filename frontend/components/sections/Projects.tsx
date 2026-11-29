@@ -21,6 +21,8 @@ interface Project {
   // Shown in Chinese when the name differs, e.g. Pianke / 片刻.
   nameZh?: string;
   line: Record<Lang, string>;
+  // The project's own logo. A bare mark (no rounded square of its own) gets a light tile behind it.
+  icon: { src: string; tile?: boolean };
   url: string;
   place: string;
   images?: ProjectImage[];
@@ -29,6 +31,7 @@ interface Project {
 const projectsData: Project[] = [
   {
     slug: "borderless",
+    icon: { src: "/projects/borderless-icon.svg" },
     name: "Borderless",
     nameZh: "无界",
     line: {
@@ -53,6 +56,7 @@ const projectsData: Project[] = [
   },
   {
     slug: "pianke",
+    icon: { src: "/projects/pianke-icon.png" },
     name: "Pianke",
     nameZh: "片刻",
     line: {
@@ -77,6 +81,7 @@ const projectsData: Project[] = [
   },
   {
     slug: "peel",
+    icon: { src: "/projects/peel-icon.svg" },
     name: "Peel",
     line: {
       en: "Peel a thought off the current Codex conversation.",
@@ -99,6 +104,7 @@ const projectsData: Project[] = [
   },
   {
     slug: "nomi",
+    icon: { src: "/projects/nomi-icon.png" },
     name: "Nomi",
     line: {
       en: "Capture anything, at any time.",
@@ -116,6 +122,7 @@ const projectsData: Project[] = [
   },
   {
     slug: "vibehub",
+    icon: { src: "/projects/vibehub-icon.svg", tile: true },
     name: "VibeHub",
     line: {
       en: "Keep teams aligned when everyone moves faster.",
@@ -133,6 +140,7 @@ const projectsData: Project[] = [
   },
   {
     slug: "where2meet",
+    icon: { src: "/projects/where2meet-icon.svg", tile: true },
     name: "Where2Meet",
     line: {
       en: "Meet in the middle — fair by travel time.",
@@ -238,6 +246,18 @@ export function ProjectImages({ images, lang }: { images: ProjectImage[]; lang: 
   );
 }
 
+function ProjectIcon({ icon }: { icon: Project["icon"] }) {
+  const size = "h-11 w-11 shrink-0 md:h-12 md:w-12";
+  /* eslint-disable @next/next/no-img-element */
+  if (!icon.tile) return <img src={icon.src} alt="" className={size} />;
+  return (
+    <span className={cn(size, "flex items-center justify-center rounded-[22%] border border-[#e2ddd3] bg-white p-2")}>
+      <img src={icon.src} alt="" className="h-full w-full object-contain" />
+    </span>
+  );
+  /* eslint-enable @next/next/no-img-element */
+}
+
 export function Projects() {
   const { t, lang } = useI18n();
 
@@ -253,13 +273,16 @@ export function Projects() {
           const internal = project.url.startsWith("/");
           const heading = (
             <>
-              <div className="flex items-baseline justify-between gap-6 mb-2">
-                <h3 className="text-2xl font-medium tracking-tight group-hover:opacity-70 transition-opacity">
-                  {lang === "zh" && project.nameZh ? project.nameZh : project.name}
-                </h3>
-                <span className="mono text-xs text-[var(--gray-600)] shrink-0">
-                  {project.place} {internal ? "→" : "↗"}
-                </span>
+              <div className="flex items-center gap-4 mb-3">
+                <ProjectIcon icon={project.icon} />
+                <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-6 gap-y-0.5">
+                  <h3 className="text-2xl font-medium tracking-tight group-hover:opacity-70 transition-opacity">
+                    {lang === "zh" && project.nameZh ? project.nameZh : project.name}
+                  </h3>
+                  <span className="mono text-xs text-[var(--gray-600)] shrink-0">
+                    {project.place} {internal ? "→" : "↗"}
+                  </span>
+                </div>
               </div>
               <p
                 className="text-base text-[var(--muted)] leading-relaxed max-w-xl"
