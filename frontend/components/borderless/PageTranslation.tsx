@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { Languages } from "lucide-react";
 
 // The Borderless page is cut into territories. In each one a border line divides the page as it
 // was written (English) from the page in your language (Chinese), and the visitor drags the
@@ -22,20 +23,6 @@ export function usePage() {
   const page = useContext(Page);
   if (!page) throw new Error("Borderless parts must sit inside <PageTranslation>");
   return page;
-}
-
-// Which side of a border this content is on. Outside a territory it is the page's own language.
-export const Side = createContext<Lang | null>(null);
-
-export function useSide(): Lang {
-  const side = useContext(Side);
-  const { lang } = usePage();
-  return side ?? lang;
-}
-
-// A piece of text in both languages; it shows the one for the side it is on.
-export function T({ t }: { t: Text }) {
-  return <>{t[useSide()]}</>;
 }
 
 const label: Record<Lang, string> = { en: "Translate this page", zh: "显示原文" };
@@ -78,20 +65,18 @@ export function PageTranslation({ children }: { children: ReactNode }) {
   );
 }
 
-// The switch as it sits in the hero: on each side of the border it offers the other side.
+// The switch as it sits in the hero.
 export function TranslateButton() {
-  const side = useSide();
-  const { go } = usePage();
+  const { lang, go } = usePage();
   return (
     <button
       type="button"
-      onClick={() => go(side === "en" ? "zh" : "en")}
-      className="inline-flex items-center gap-2.5 rounded-full bg-[var(--ink)] py-2.5 pl-2.5 pr-5 text-sm font-medium text-[var(--paper)] transition-opacity hover:opacity-80"
+      onClick={() => go(lang === "en" ? "zh" : "en")}
+      className="bl-solid inline-flex items-center gap-2.5 rounded-full px-5 py-3 text-[15px] font-medium transition-opacity hover:opacity-80"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/projects/borderless-icon.svg" alt="" width={26} height={26} className="rounded-md bg-[#f9f9fb] p-0.5" />
-      {label[side]}
-      <kbd className="mono hidden rounded border border-current px-1.5 text-[11px] opacity-60 sm:inline">Alt+A</kbd>
+      <Languages size={18} strokeWidth={1.75} />
+      <span lang={lang}>{label[lang]}</span>
+      <kbd className="mono hidden rounded border border-current px-1.5 text-xs opacity-70 sm:inline">Alt+A</kbd>
     </button>
   );
 }
@@ -115,7 +100,7 @@ function Pill() {
       onClick={() => go(lang === "en" ? "zh" : "en")}
       tabIndex={show ? 0 : -1}
       aria-hidden={!show}
-      className={`fixed bottom-5 right-5 z-40 flex items-center gap-2.5 rounded-full bg-[#2e2e38] py-2 pl-2 pr-4 text-[13px] text-[#f9f9fb] transition-[opacity,transform] duration-300 md:bottom-8 md:right-8 ${
+      className={`fixed bottom-5 right-5 z-40 flex items-center gap-2.5 rounded-full bg-[#2e2e38] py-2 pl-2 pr-4 text-sm text-[#f9f9fb] transition-[opacity,transform] duration-300 md:bottom-8 md:right-8 ${
         show ? "opacity-100" : "pointer-events-none translate-y-3 opacity-0"
       }`}
     >

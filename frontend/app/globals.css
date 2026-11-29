@@ -454,65 +454,66 @@ h3 {
 
 /* ============================================
    BORDERLESS PAGE
-   Each block is laid out twice, as written and translated, and a border the
-   visitor drags decides which copy shows where.
+   Each block has a border the visitor drags. On one side the ground is ink and the
+   text is translated. Text is laid out once and takes its color from the ground.
    ============================================ */
 .bl-page {
   overflow-x: clip;
 }
-
-/* The translated side of a border: ink where the page is paper, and the other way round. */
-.bl-ink {
-  background-color: #1c1917;
-  color: var(--foreground);
-
-  --paper: #1a1918;
-  --ink: #e7e5e4;
-  --gray-50: #1f1d1c;
-  --gray-100: #252321;
-  --gray-200: #2e2a27;
-  --gray-300: #44403c;
-  --gray-400: #a8a29e;
-  --gray-500: #b8b4af;
-  --gray-600: #c8c4bf;
-  --gray-700: #d6d3d1;
-  --gray-800: #292524;
-  --gray-900: #f5f5f4;
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --muted: #a8a29e;
-  --border: #2e2a27;
-  --accent: #d6d3d1;
+.bl-page .section-label {
+  font-size: 0.8125rem;
 }
 
-[data-theme="dark"] .bl-ink {
+/* The ground of a block: the page's own color, and ink on the translated side. */
+.bl-paper {
+  background-color: var(--page-bg, #f0e8df);
+}
+.bl-ink,
+.bl-cut {
+  background-color: #1c1917;
+}
+[data-theme="dark"] .bl-ink,
+[data-theme="dark"] .bl-cut {
   background-color: #f0e8df;
+}
 
-  --paper: #fafaf9;
-  --ink: #1c1917;
-  --gray-50: #fafaf9;
-  --gray-100: #f5f5f4;
-  --gray-200: #e7e5e4;
-  --gray-300: #d6d3d1;
-  --gray-400: #57534e;
-  --gray-500: #44403c;
-  --gray-600: #352f2b;
-  --gray-700: #292524;
-  --gray-800: #1c1917;
-  --gray-900: #0c0a09;
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --muted: var(--gray-700);
-  --border: var(--gray-200);
-  --accent: var(--gray-700);
+/* Text and line work on a block. "difference" makes each pixel contrast with the ground under
+   it, so one line of text is dark on paper and light on ink without being drawn twice. The
+   colors below are chosen for what they turn into, not for how they look by themselves:
+   on paper they come out near ink, on ink they come out near paper, in both themes. */
+.bl-x {
+  mix-blend-mode: difference;
+  color: #e9e3dc;
+}
+.bl-x .bl-soft,
+.bl-x .section-label {
+  color: #a8a39c;
+}
+.bl-x .bl-solid {
+  background-color: #e9e3dc;
+  color: #060504;
+}
+.bl-x .bl-outline {
+  border: 1.5px solid #a8a39c;
+}
+.bl-x .bl-chip {
+  background-color: #1f1d1a;
+}
+.bl-x .bl-rule {
+  border-color: #6b6763;
+}
+
+/* A piece the border really cuts: its translated version sits on ink in the page's color. */
+.bl-cut {
+  color: var(--page-bg, #f0e8df);
 }
 
 /* The extension's icon is a dark tile; flip it wherever the ground is dark. */
 [data-theme="dark"] .bl-icon,
-.bl-ink .bl-icon {
+.bl-icon-alt {
   filter: invert(1) hue-rotate(180deg);
 }
-[data-theme="dark"] .bl-ink .bl-icon {
+[data-theme="dark"] .bl-icon-alt {
   filter: none;
 }
 
@@ -524,7 +525,7 @@ h3 {
 }
 
 /* The name, as large as the screen allows. Two Chinese characters are set larger to fill the
-   same line as the ten Latin letters, and the line keeps one height on both sides. */
+   same line as the ten Latin letters, and the line keeps one height in both versions. */
 .bl-name {
   display: flex;
   align-items: flex-end;
@@ -542,35 +543,25 @@ h3 {
   line-height: 0.82;
 }
 
+/* Running display text. English and Chinese share these lines clause by clause, so the leading
+   is one fixed measure that suits both: looser than English alone would need, because Chinese
+   characters fill their whole box. Chinese is set at the same size; it already looks as large. */
 .bl-lead {
-  font-size: clamp(1.3rem, 2.5vw, 2rem);
-  line-height: 1.4;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.375rem, 2.5vw, 2rem);
+  line-height: 1.55;
+  letter-spacing: -0.012em;
 }
 .bl-quote {
-  font-size: clamp(1.7rem, 4.6vw, 3.6rem);
-  line-height: 1.22;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.75rem, 4.4vw, 3.5rem);
+  line-height: 1.32;
+  letter-spacing: -0.022em;
+}
+.bl-lead :lang(zh),
+.bl-quote :lang(zh) {
+  letter-spacing: 0.01em;
 }
 .bl-figure {
   font-size: clamp(2.4rem, 6.5vw, 5rem);
   line-height: 1.05;
   letter-spacing: -0.04em;
-}
-
-/* Chinese runs shorter than English. Setting it a little larger and looser keeps the two
-   copies of a block close to the same height, so less of either side is left empty. */
-.bl-lead:lang(zh),
-.bl-quote:lang(zh) {
-  font-size-adjust: none;
-  letter-spacing: 0.01em;
-}
-.bl-lead:lang(zh) {
-  font-size: clamp(1.4rem, 2.75vw, 2.2rem);
-  line-height: 1.7;
-}
-.bl-quote:lang(zh) {
-  font-family: var(--font-cn-display);
-  font-size: clamp(1.9rem, 5.2vw, 4.1rem);
-  line-height: 1.45;
 }

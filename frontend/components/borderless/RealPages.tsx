@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { T, useSide, type Lang } from "@/components/borderless/PageTranslation";
-import { Territory } from "@/components/borderless/Territory";
+import type { Lang } from "@/components/borderless/PageTranslation";
+import { Cut, Territory, U } from "@/components/borderless/Territory";
 
 // Real pages, each captured twice at 1280x800: as it loads, and translated in place by the
 // extension at the same scroll position. The two captures lie on top of each other, so the
@@ -23,33 +23,11 @@ const examples: Example[] = [
 ];
 
 const title = { en: "On real pages", zh: "在真实网页上" };
-const state = { en: "as written", zh: "译成中文" };
 
 const file = (example: Example, side: Lang) =>
   `/projects/borderless/${example.slug}-${side === "en" ? "original" : "translated"}.jpg`;
 
-// One capture, for the side of the border it is on.
-function Shot({ example }: { example: Example }) {
-  const side = useSide();
-  return (
-    <div className="page-container py-10 md:py-14">
-      <div className="mx-auto max-w-[1100px]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={file(example, side)}
-          alt={`${example.site}, ${state[side]}`}
-          className="block aspect-[16/10] w-full rounded-lg border border-[var(--gray-300)] bg-white object-cover object-top"
-        />
-        <div className="mono mt-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-xs">
-          <span className="min-w-0 truncate">{example.url}</span>
-          <span className="shrink-0 opacity-70">
-            {example.kind[side]} · {side === "en" ? example.from : `${example.from} → 中文`}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
+const shot = "block aspect-[16/10] w-full rounded-lg bg-white object-cover object-top";
 
 export function RealPages() {
   const [index, setIndex] = useState(0);
@@ -64,10 +42,8 @@ export function RealPages() {
   return (
     <>
       <div className="page-container pb-6 pt-24">
-        <p className="section-label mb-6">
-          <T t={title} />
-        </p>
-        <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+        <U as="p" className="section-label mb-6" t={title} />
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
           {examples.map((item, i) => (
             <button
               key={item.slug}
@@ -75,20 +51,35 @@ export function RealPages() {
               aria-pressed={i === index}
               onClick={() => setIndex(i)}
               className={cn(
-                "flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors",
+                "flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[15px] transition-colors",
                 i === index
                   ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                   : "border-[var(--gray-300)] text-[var(--gray-700)] hover:border-[var(--gray-500)]"
               )}
             >
               {item.site}
-              <span className="mono text-[10px] opacity-60">{item.from}</span>
+              <span className="mono text-xs opacity-60">{item.from}</span>
             </button>
           ))}
         </div>
       </div>
       <Territory mode={{ kind: "fixed", angle: 8 }} teaser={[0.5, 0.5]}>
-        <Shot example={example} />
+        <div className="page-container py-10 md:py-14">
+          <div className="mx-auto max-w-[1100px]">
+            <Cut
+              /* eslint-disable @next/next/no-img-element */
+              en={<img src={file(example, "en")} alt={`${example.site}, as written`} className={shot} decoding="sync" />}
+              zh={<img src={file(example, "zh")} alt="" className={shot} decoding="sync" />}
+              /* eslint-enable @next/next/no-img-element */
+            />
+            <div className="bl-x mono mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-sm">
+              <span className="min-w-0 truncate">{example.url}</span>
+              <span className="bl-soft shrink-0">
+                <U t={example.kind} /> · {example.from} → 中文
+              </span>
+            </div>
+          </div>
+        </div>
       </Territory>
     </>
   );

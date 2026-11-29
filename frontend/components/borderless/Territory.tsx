@@ -1,12 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ElementType, type ReactNode } from "react";
 import { Move, MoveHorizontal, MoveVertical } from "lucide-react";
-import { Side, usePage, type Lang } from "@/components/borderless/PageTranslation";
+import { cn } from "@/lib/utils";
+import { usePage, type Lang, type Text } from "@/components/borderless/PageTranslation";
 
-// One block of the page with a border through it. The content is laid out twice in the same
-// place: as written (English, on the page's paper) and in your language (Chinese, on ink).
-// The translated copy is clipped to one side of the border, and the visitor drags the border.
+// One block of the page with a border through it. On one side of the border the ground is ink
+// and the text is in your language; on the other the page is as it was written.
+//
+// The text is laid out once. Each unit of it (a clause, a heading, a label) is whole in one
+// language: it turns when the border passes the place where it starts, and the lines around it
+// reflow, because the two languages take different room. Nothing is sliced through a letter.
+// Text takes its color from the ground under it, so a line that crosses the border stays
+// readable on both sides.
 
 type Pt = [number, number];
 
@@ -19,7 +25,7 @@ type Mode = { kind: "fixed"; angle: number } | { kind: "free"; origin: Pt };
 // Where a border is heading: its opening position, or all the way to one language.
 type Wanted = "teaser" | Lang;
 
-const SWEEP_MS = 900;
+const SWEEP_MS = 1100;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -41,13 +47,69 @@ function halfBox(w: number, h: number, at: Pt, normal: Pt): Pt[] {
   return out;
 }
 
-function area(points: Pt[]) {
-  let sum = 0;
-  points.forEach((a, i) => {
-    const b = points[(i + 1) % points.length];
-    sum += a[0] * b[1] - b[0] * a[1];
-  });
-  return Math.abs(sum) / 2;
+const polygon = (shape: Pt[], dx = 0, dy = 0) =>
+  shape.length > 2 ? `polygon(${shape.map((p) => `${(p[0] - dx).toFixed(1)}px ${(p[1] - dy).toFixed(1)}px`).join(",")})` : "inset(0 0 0 100%)";
+
+// What a territory keeps track of for the content inside it.
+const Ground = createContext<{
+  unit: (el: HTMLElement) => () => void;
+  cut: (el: HTMLElement) => () => void;
+} | null>(null);
+
+function show(unit: HTMLElement, zh: boolean) {
+  (unit.children[0] as HTMLElement).hidden = zh;
+  (unit.children[1] as HTMLElement).hidden = !zh;
+  unit.dataset.shown = zh ? "zh" : "en";
+}
+
+// A unit of text in both languages. Inside a territory it turns when the border passes the place
+// where it starts; outside one it follows the page's switch.
+export function U({ t, as: Tag = "span", className }: { t: Text; as?: ElementType; className?: string }) {
+  const ground = useContext(Ground);
+  const { lang } = usePage();
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => (ground && ref.current ? ground.unit(ref.current) : undefined), [ground]);
+  // Inside a territory these stay as rendered and the territory flips them itself.
+  const zh = !ground && lang === "zh";
+  return (
+    <Tag ref={ref} className={className}>
+      <span lang="en" hidden={zh}>
+        {t.en}
+      </span>
+      <span lang="zh" hidden={!zh}>
+        {t.zh}
+      </span>
+    </Tag>
+  );
+}
+
+// Clauses of one paragraph, each a unit, so the paragraph turns a clause at a time.
+export function Flow({ parts }: { parts: [ReactNode, ReactNode][] }) {
+  return (
+    <>
+      {parts.map(([en, zh], index) => (
+        <U key={index} t={{ en, zh }} />
+      ))}
+    </>
+  );
+}
+
+// Something that really is cut by the border: the name, a picture. Its two versions are the same
+// size and lie on top of each other, and the border shows one on each side.
+export function Cut({ en, zh, className }: { en: ReactNode; zh: ReactNode; className?: string }) {
+  const ground = useContext(Ground);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => (ground && ref.current ? ground.cut(ref.current) : undefined), [ground]);
+  return (
+    <div className={cn("grid", className)}>
+      <div className="[grid-area:1/1]" lang="en">
+        {en}
+      </div>
+      <div ref={ref} className="bl-cut [grid-area:1/1]" lang="zh" aria-hidden style={{ clipPath: "inset(0 0 0 100%)" }}>
+        {zh}
+      </div>
+    </div>
+  );
 }
 
 const gripLabel: Record<Lang, string> = { en: "Drag the border between the original and the translation", zh: "拖动原文和译文之间的分界线" };
@@ -69,120 +131,180 @@ export function Territory({
 }) {
   const page = usePage();
   const box = useRef<HTMLDivElement>(null);
-  const original = useRef<HTMLDivElement>(null);
-  const translated = useRef<HTMLDivElement>(null);
+  const ink = useRef<HTMLDivElement>(null);
   const grip = useRef<HTMLButtonElement>(null);
   const [touched, setTouched] = useState(false);
 
-  // The handle's place in 0..1 of the block; it starts where nothing is translated yet.
   const state = useRef({
-    w: 0,
-    h: 0,
+    units: [] as HTMLElement[],
+    sorted: false,
+    cuts: new Set<HTMLElement>(),
+    settle: () => {},
+    // The handle's place in pixels from the block's top left corner.
     x: 0,
     y: 0,
+    width: 0,
     placed: false,
     raf: 0,
     timer: 0,
+    moving: false,
     inView: false,
     wanted: "teaser" as Wanted,
     // What the border last settled on; "manual" once the visitor has dragged it.
     at: "en" as Wanted | "manual",
-    dragging: false,
   });
+
+  const ground = useMemo(
+    () => ({
+      unit: (el: HTMLElement) => {
+        const s = state.current;
+        s.units.push(el);
+        s.sorted = false;
+        s.settle();
+        return () => {
+          s.units = s.units.filter((unit) => unit !== el);
+        };
+      },
+      cut: (el: HTMLElement) => {
+        const s = state.current;
+        s.cuts.add(el);
+        s.settle();
+        return () => {
+          s.cuts.delete(el);
+        };
+      },
+    }),
+    []
+  );
 
   useEffect(() => {
     const s = state.current;
     const el = box.current;
     if (!el) return;
 
-    const normal = (at: Pt): Pt | null => {
+    const normal = (at: Pt, w: number, h: number): Pt | null => {
       if (mode.kind === "fixed") {
         const rad = (mode.angle * Math.PI) / 180;
         return [Math.cos(rad), Math.sin(rad)];
       }
-      const dx = mode.origin[0] * s.w - at[0];
-      const dy = mode.origin[1] * s.h - at[1];
+      const dx = mode.origin[0] * w - at[0];
+      const dy = mode.origin[1] * h - at[1];
       const length = Math.hypot(dx, dy);
       return length < 1 ? null : [dx / length, dy / length];
     };
 
-    const draw = () => {
-      if (!s.w || !translated.current || !original.current || !grip.current) return;
-      const at: Pt = [s.x * s.w, s.y * s.h];
-      const n = normal(at);
-      const shape = n ? halfBox(s.w, s.h, at, n) : [];
-      const share = shape.length > 2 ? area(shape) / (s.w * s.h) : 0;
-      const none = share < 0.002;
-      const all = share > 0.998;
-      translated.current.style.clipPath = none
-        ? "inset(0 0 0 100%)"
-        : all
-          ? "none"
-          : `polygon(${shape.map((p) => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(",")})`;
-      // A copy that is fully covered is taken away from the keyboard and screen readers.
-      translated.current.inert = none;
-      original.current.inert = all;
-      grip.current.style.transform = `translate(${clamp(at[0], 30, s.w - 30)}px, ${clamp(at[1], 30, s.h - 30)}px) translate(-50%, -50%)`;
+    // Put every unit in the language of the side it starts on, then draw the border. A unit that
+    // turns changes the lines after it, so later units are measured after earlier ones settle,
+    // and the pass repeats while the block's own height is still changing.
+    const settle = () => {
+      if (!el.offsetWidth || !ink.current || !grip.current) return;
+      if (!s.sorted) {
+        s.units.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+        s.sorted = true;
+      }
+      const at: Pt = [s.x, s.y];
+      let w = el.offsetWidth;
+      let h = el.offsetHeight;
+      let n = normal(at, w, h);
+      for (let pass = 0; pass < 4; pass++) {
+        const frame = el.getBoundingClientRect();
+        let turned = false;
+        for (const unit of s.units) {
+          const first = unit.getClientRects()[0];
+          if (!first) continue;
+          const dx = first.left - frame.left + 4 - at[0];
+          const dy = first.top - frame.top + first.height / 2 - at[1];
+          const inside = !!n && dx * n[0] + dy * n[1] >= 0;
+          if (inside !== (unit.dataset.shown === "zh")) {
+            show(unit, inside);
+            turned = true;
+          }
+        }
+        w = el.offsetWidth;
+        h = el.offsetHeight;
+        n = normal(at, w, h);
+        if (!turned) break;
+      }
+
+      const shape = n ? halfBox(w, h, at, n) : [];
+      ink.current.style.clipPath = polygon(shape);
+      const frame = el.getBoundingClientRect();
+      s.cuts.forEach((cut) => {
+        const rect = cut.getBoundingClientRect();
+        cut.style.clipPath = polygon(shape, rect.left - frame.left, rect.top - frame.top);
+      });
+      grip.current.style.transform = `translate(${clamp(at[0], 30, w - 30)}px, ${clamp(at[1], 30, h - 30)}px) translate(-50%, -50%)`;
       grip.current.style.opacity = "1";
     };
+    s.settle = settle;
 
+    // A resting place for the handle, in pixels, for the block as it is now.
     const target = (wanted: Wanted): Pt => {
-      if (wanted === "teaser") return teaser;
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      if (wanted === "teaser") return [teaser[0] * w, teaser[1] * h];
       if (mode.kind === "free") {
-        // Out of the corner it grows from, or past the opposite one.
-        return wanted === "en" ? mode.origin : [1.1 - mode.origin[0] * 1.2, 1.1 - mode.origin[1] * 1.2];
+        // Into the corner it grows from, or past the opposite one.
+        const [ox, oy] = mode.origin;
+        return wanted === "en" ? [ox * w, oy * h] : [(1.1 - ox * 1.2) * w, (1.1 - oy * 1.2) * h];
       }
       // Slide along the border's own direction until the box is all on one side.
-      const n = normal([0, 0])!;
+      const n = normal([0, 0], w, h)!;
       const along = (p: Pt) => p[0] * n[0] + p[1] * n[1];
-      const reach = [[0, 0], [s.w, 0], [s.w, s.h], [0, s.h]].map((p) => along(p as Pt));
-      const centre: Pt = [s.w / 2, s.h / 2];
-      const to = wanted === "en" ? Math.max(...reach) + 2 : Math.min(...reach) - 2;
-      const step = to - along(centre);
-      return [(centre[0] + n[0] * step) / s.w, (centre[1] + n[1] * step) / s.h];
+      const reach = [[0, 0], [w, 0], [w, h], [0, h]].map((p) => along(p as Pt));
+      const centre: Pt = [w / 2, h / 2];
+      const step = (wanted === "en" ? Math.max(...reach) + 2 : Math.min(...reach) - 2) - along(centre);
+      return [centre[0] + n[0] * step, centre[1] + n[1] * step];
     };
 
     const stop = () => {
       cancelAnimationFrame(s.raf);
       clearTimeout(s.timer);
+      s.moving = false;
     };
 
     const sweep = (wanted: Wanted, delay: number) => {
       stop();
       s.at = wanted;
-      const [toX, toY] = target(wanted);
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        s.x = toX;
-        s.y = toY;
-        return draw();
+        // Units turning change the block's height, so aim twice.
+        for (let i = 0; i < 2; i++) {
+          [s.x, s.y] = target(wanted);
+          settle();
+        }
+        return;
       }
-      const fromX = s.x;
-      const fromY = s.y;
+      const [fromX, fromY] = [s.x, s.y];
+      s.moving = true;
       s.timer = window.setTimeout(() => {
         const start = performance.now();
         const tick = (now: number) => {
           const t = Math.min((now - start) / SWEEP_MS, 1);
+          // The block changes height as its text turns, so the aim is taken again each frame.
+          const [toX, toY] = target(wanted);
           s.x = fromX + (toX - fromX) * ease(t);
           s.y = fromY + (toY - fromY) * ease(t);
-          draw();
+          settle();
           if (t < 1) s.raf = requestAnimationFrame(tick);
+          else s.moving = false;
         };
         s.raf = requestAnimationFrame(tick);
       }, delay);
     };
 
-    const measure = () => {
-      s.w = el.offsetWidth;
-      s.h = el.offsetHeight;
-      if (!s.placed && s.w) {
+    const resize = new ResizeObserver(() => {
+      const width = el.offsetWidth;
+      if (!s.placed && width) {
         [s.x, s.y] = target("en");
         s.placed = true;
+      } else if (width !== s.width && !s.moving && s.at !== "manual") {
+        // A new width moves everything; a border at rest goes back to its resting place.
+        [s.x, s.y] = target(s.at);
       }
-      draw();
-    };
-    const resize = new ResizeObserver(measure);
+      s.width = width;
+      if (!s.moving) settle();
+    });
     resize.observe(el);
-    measure();
 
     // A border moves when its block is on screen. One that is waiting moves as the block arrives,
     // the way the extension translates what you are looking at first.
@@ -204,21 +326,22 @@ export function Territory({
     });
 
     const handle = grip.current!;
-    const follow = (event: PointerEvent) => {
-      const rect = el.getBoundingClientRect();
-      s.x = clamp((event.clientX - rect.left) / rect.width, -0.25, 1.25);
-      s.y = clamp((event.clientY - rect.top) / rect.height, -0.25, 1.25);
-      draw();
-    };
+    let dragging = false;
     const down = (event: PointerEvent) => {
       stop();
-      s.dragging = true;
+      dragging = true;
       s.at = "manual";
       handle.setPointerCapture(event.pointerId);
       setTouched(true);
     };
-    const move = (event: PointerEvent) => s.dragging && follow(event);
-    const up = () => (s.dragging = false);
+    const move = (event: PointerEvent) => {
+      if (!dragging) return;
+      const frame = el.getBoundingClientRect();
+      s.x = clamp(event.clientX - frame.left, -0.25 * frame.width, 1.25 * frame.width);
+      s.y = clamp(event.clientY - frame.top, -0.25 * frame.height, 1.25 * frame.height);
+      settle();
+    };
+    const up = () => (dragging = false);
     const key = (event: KeyboardEvent) => {
       const step: Record<string, Pt> = { ArrowLeft: [-0.05, 0], ArrowRight: [0.05, 0], ArrowUp: [0, -0.05], ArrowDown: [0, 0.05] };
       const by = step[event.key];
@@ -226,9 +349,9 @@ export function Territory({
       event.preventDefault();
       stop();
       s.at = "manual";
-      s.x = clamp(s.x + by[0], -0.25, 1.25);
-      s.y = clamp(s.y + by[1], -0.25, 1.25);
-      draw();
+      s.x = clamp(s.x + by[0] * el.offsetWidth, -0.25 * el.offsetWidth, 1.25 * el.offsetWidth);
+      s.y = clamp(s.y + by[1] * el.offsetHeight, -0.25 * el.offsetHeight, 1.25 * el.offsetHeight);
+      settle();
       setTouched(true);
     };
     handle.addEventListener("pointerdown", down);
@@ -239,6 +362,7 @@ export function Territory({
 
     return () => {
       stop();
+      s.settle = () => {};
       resize.disconnect();
       watch.disconnect();
       unregister();
@@ -256,11 +380,12 @@ export function Territory({
 
   return (
     <div ref={box} id={id} className="bl-territory relative grid">
-      <div ref={original} lang="en" className="min-w-0 [grid-area:1/1]">
-        <Side.Provider value="en">{children}</Side.Provider>
+      {/* The ground: the page's paper, and ink on the translated side of the border. */}
+      <div className="bl-paper [grid-area:1/1]" aria-hidden>
+        <div ref={ink} className="bl-ink h-full w-full" style={{ clipPath: "inset(0 0 0 100%)" }} />
       </div>
-      <div ref={translated} lang="zh" className="bl-ink min-w-0 [grid-area:1/1]" style={{ clipPath: "inset(0 0 0 100%)" }}>
-        <Side.Provider value="zh">{children}</Side.Provider>
+      <div className="min-w-0 [grid-area:1/1]">
+        <Ground.Provider value={ground}>{children}</Ground.Provider>
       </div>
       <button
         ref={grip}
@@ -270,7 +395,7 @@ export function Territory({
       >
         <Icon size={18} strokeWidth={1.75} />
         {hint && !touched && (
-          <span className="mono pointer-events-none absolute left-full ml-2 whitespace-nowrap rounded-full bg-[var(--ink)] px-2 py-0.5 text-[11px] text-[var(--paper)]" lang={page.lang}>
+          <span className="mono pointer-events-none absolute left-full ml-2 whitespace-nowrap rounded-full bg-[var(--ink)] px-2.5 py-0.5 text-xs text-[var(--paper)]" lang={page.lang}>
             {hint[page.lang]}
           </span>
         )}

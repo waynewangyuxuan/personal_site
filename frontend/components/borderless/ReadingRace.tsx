@@ -98,7 +98,7 @@ export function ReadingRace() {
               }}
               className={cn("group text-left", time === null && (reading === null || active) ? "cursor-pointer" : "cursor-default")}
             >
-              <div className="mono flex items-baseline justify-between text-xs">
+              <div className="mono flex items-baseline justify-between text-sm">
                 <span>{name[passage.lang][lang]}</span>
                 <span className={active ? "text-[var(--foreground)]" : "text-[var(--gray-500)]"}>
                   {open ? `${((active ? clock : time!) / 1000).toFixed(1)} s` : status}
@@ -109,7 +109,7 @@ export function ReadingRace() {
                 lang={passage.lang}
                 aria-hidden={!open}
                 className={cn(
-                  "mt-3 text-[17px] leading-[1.8] transition-[filter,opacity] duration-300",
+                  "mt-3 text-lg leading-[1.8] transition-[filter,opacity] duration-300",
                   !open && "select-none opacity-40 blur-[6px] group-hover:opacity-60"
                 )}
               >
@@ -130,13 +130,13 @@ export function ReadingRace() {
                 setTimes([null, null]);
                 setReading(null);
               }}
-              className="text-sm text-[var(--gray-600)] underline decoration-1 underline-offset-4 hover:text-[var(--foreground)]"
+              className="text-base text-[var(--gray-600)] underline decoration-1 underline-offset-4 hover:text-[var(--foreground)]"
             >
               {copy.again[lang]}
             </button>
           </div>
         ) : null}
-        <p className="mt-2 text-xs text-[var(--gray-500)]">{copy.note[lang]}</p>
+        <p className="mt-2 text-sm text-[var(--gray-500)]">{copy.note[lang]}</p>
       </div>
     </div>
   );
