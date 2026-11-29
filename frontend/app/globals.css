@@ -482,3 +482,13 @@ h3 {
 [data-theme="dark"] .bl-icon {
   filter: invert(1) hue-rotate(180deg);
 }
+
+/* Borderless page: a block fades in as the translation reaches it. */
+@keyframes bl-swap {
+  from { opacity: 0; filter: blur(3px); }
+  to { opacity: 1; filter: none; }
+}
+.bl-swap { animation: bl-swap 0.45s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .bl-swap { animation: none; }
+}

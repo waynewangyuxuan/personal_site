@@ -78,10 +78,12 @@ export function Header() {
             ))}
           </ul>
 
-          {/* Language Toggle */}
-          <div className="border-l border-[var(--border)] pl-3 sm:pl-6">
-            <LanguageToggle />
-          </div>
+          {/* Language Toggle. The Borderless page switches its own language, the way the extension would. */}
+          {!pathname.startsWith("/borderless") && (
+            <div className="border-l border-[var(--border)] pl-3 sm:pl-6">
+              <LanguageToggle />
+            </div>
+          )}
 
           {/* Theme Toggle */}
           <ThemeToggle />

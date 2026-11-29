@@ -2,8 +2,7 @@
 
 import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-
-type Lang = "en" | "zh";
+import { Tr, usePageLang } from "@/components/borderless/PageTranslation";
 
 // Two different passages of about the same length (both near 100 words in English), so the
 // second reading is not a re-read of the first. One is shown in English, the other in Chinese.
@@ -35,7 +34,8 @@ function seconds(ms: number) {
   return (ms / 1000).toFixed(1);
 }
 
-export function ReadingRace({ lang }: { lang: Lang }) {
+export function ReadingRace() {
+  const lang = usePageLang();
   // times[i] is how long passage i took; reading is the passage being read now.
   const [times, setTimes] = useState<(number | null)[]>([null, null]);
   const [reading, setReading] = useState<number | null>(null);
@@ -90,7 +90,7 @@ export function ReadingRace({ lang }: { lang: Lang }) {
               )}
             >
               <div className="flex items-baseline justify-between">
-                <span className="mono text-xs text-[var(--gray-600)]">{label[passage.lang][lang]}</span>
+                <Tr className="mono text-xs text-[var(--gray-600)]" t={label[passage.lang]} />
                 {time !== null && <span className="mono text-xs text-[var(--foreground)]">{seconds(time)} s</span>}
               </div>
               <p
@@ -110,7 +110,7 @@ export function ReadingRace({ lang }: { lang: Lang }) {
                     onClick={() => finish(index)}
                     className="rounded-full bg-[var(--ink)] px-5 py-2 text-sm font-medium text-[var(--paper)] transition-opacity hover:opacity-80"
                   >
-                    {copy.done[lang]}
+                    <Tr t={copy.done} />
                   </button>
                 ) : (
                   <button
@@ -119,7 +119,7 @@ export function ReadingRace({ lang }: { lang: Lang }) {
                     onClick={() => start(index)}
                     className="rounded-full border border-[var(--gray-400)] px-5 py-2 text-sm font-medium transition-opacity hover:opacity-70 disabled:opacity-30 disabled:hover:opacity-30"
                   >
-                    {copy.start[lang]}
+                    <Tr t={copy.start} />
                   </button>
                 )}
               </div>
@@ -133,13 +133,13 @@ export function ReadingRace({ lang }: { lang: Lang }) {
           <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
             <p className="text-xl font-medium tracking-tight">{verdict()}</p>
             <button type="button" onClick={reset} className="text-sm text-[var(--gray-600)] underline underline-offset-4 decoration-1 hover:text-[var(--foreground)]">
-              {copy.again[lang]}
+              <Tr t={copy.again} />
             </button>
           </div>
         ) : (
-          <p className="text-sm text-[var(--gray-600)]">{copy.hidden[lang]}</p>
+          <Tr as="p" className="text-sm text-[var(--gray-600)]" t={copy.hidden} />
         )}
-        <p className="mt-2 text-xs text-[var(--gray-600)]">{copy.note[lang]}</p>
+        <Tr as="p" className="mt-2 text-xs text-[var(--gray-600)]" t={copy.note} />
       </div>
     </div>
   );
