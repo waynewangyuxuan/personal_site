@@ -256,10 +256,10 @@ export function Territory({
 
   return (
     <div ref={box} id={id} className="bl-territory relative grid">
-      <div ref={original} lang="en" className="[grid-area:1/1]">
+      <div ref={original} lang="en" className="min-w-0 [grid-area:1/1]">
         <Side.Provider value="en">{children}</Side.Provider>
       </div>
-      <div ref={translated} lang="zh" className="bl-ink [grid-area:1/1]" style={{ clipPath: "inset(0 0 0 100%)" }}>
+      <div ref={translated} lang="zh" className="bl-ink min-w-0 [grid-area:1/1]" style={{ clipPath: "inset(0 0 0 100%)" }}>
         <Side.Provider value="zh">{children}</Side.Provider>
       </div>
       <button

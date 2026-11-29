@@ -8,6 +8,7 @@ import {
 import { PageTranslation, T, TranslateButton, usePage, useSide, type Lang, type Text } from "@/components/borderless/PageTranslation";
 import { Territory } from "@/components/borderless/Territory";
 import { RealPages } from "@/components/borderless/RealPages";
+import { Specimen } from "@/components/borderless/Specimen";
 import { ReadingRace } from "@/components/borderless/ReadingRace";
 
 const REPO_URL = "https://github.com/waynewangyuxuan/borderless";
@@ -252,6 +253,10 @@ export function Borderless() {
         {/* The border is pulled out of the top left corner, in any direction. */}
         <Territory id="bl-hero" mode={{ kind: "free", origin: [0, 0] }} teaser={[0.42, 0.62]} hint={copy.drag}>
           <Hero />
+        </Territory>
+        {/* Every kind of content, with a border straight down the middle. */}
+        <Territory mode={{ kind: "fixed", angle: 174 }} teaser={[0.46, 0.5]}>
+          <Specimen />
         </Territory>
         {/* Left and right. */}
         <Territory mode={{ kind: "fixed", angle: 168 }} teaser={[0.4, 0.5]}>
