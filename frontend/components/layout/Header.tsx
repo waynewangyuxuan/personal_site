@@ -30,7 +30,7 @@ export function Header() {
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
     // A project's own page sits under Projects.
-    if (href === "/projects" && pathname.startsWith("/pianke")) return true;
+    if (href === "/projects" && ["/pianke", "/borderless"].some((page) => pathname.startsWith(page))) return true;
     return pathname.startsWith(href);
   };
 
@@ -78,10 +78,12 @@ export function Header() {
             ))}
           </ul>
 
-          {/* Language Toggle */}
-          <div className="border-l border-[var(--border)] pl-3 sm:pl-6">
-            <LanguageToggle />
-          </div>
+          {/* Language Toggle. The Borderless page switches its own language, the way the extension would. */}
+          {!pathname.startsWith("/borderless") && (
+            <div className="border-l border-[var(--border)] pl-3 sm:pl-6">
+              <LanguageToggle />
+            </div>
+          )}
 
           {/* Theme Toggle */}
           <ThemeToggle />

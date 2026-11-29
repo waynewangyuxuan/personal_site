@@ -28,6 +28,30 @@ interface Project {
 
 const projectsData: Project[] = [
   {
+    slug: "borderless",
+    name: "Borderless",
+    nameZh: "无界",
+    line: {
+      en: "Translate the page you are reading into your own language, in place.",
+      zh: "把你正在读的网页，原地翻译成你的母语。",
+    },
+    // A page on this site, with an interactive demo.
+    url: "/borderless/",
+    place: "Chrome",
+    images: [
+      {
+        src: "/projects/borderless-paulgraham-zh.jpg",
+        alt: "A Paul Graham essay translated into Chinese, in the essay's own layout",
+        label: { en: "Translated", zh: "译文" },
+      },
+      {
+        src: "/projects/borderless-paulgraham-en.jpg",
+        alt: "The same Paul Graham essay in the original English",
+        label: { en: "Original", zh: "原文" },
+      },
+    ],
+  },
+  {
     slug: "pianke",
     name: "Pianke",
     nameZh: "片刻",
