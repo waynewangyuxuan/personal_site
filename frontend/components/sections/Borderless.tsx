@@ -30,17 +30,17 @@ const copy = {
 
   whyTitle: { en: "Why", zh: "为什么做" },
   why1: {
-    en: "Reading long articles, we noticed we still read Chinese much faster. But a lot of the best writing is in neither English nor Chinese.",
-    zh: "读长文章的时候，我们发现自己读中文还是快得多。可是很多好内容，既不在中文里，也不在英文里。",
+    en: "On long articles, I still read Chinese much faster than English. But much of the best writing is in neither language.",
+    zh: "读长文章时，我读中文还是比读英文快得多。可是很多好内容，既不是中文写的，也不是英文写的。",
   },
   why2: {
-    en: "I grew up reading a great many books. My Chinese reading speed was trained over all those years, and it is fast. My English may never reach that speed in this lifetime, so most of the time I would rather read Chinese.",
-    zh: "我从小读了非常多的书，读中文的速度是这么多年练出来的，非常快；读英文，可能这辈子都到不了那个速度。所以很多时候，我更习惯读中文。",
+    en: "I read a great many books growing up, and those years made me a fast reader of Chinese. My English may never reach that speed, so most of the time I would rather read Chinese.",
+    zh: "我从小读了非常多的书，中文阅读速度是这么多年练出来的，非常快。英文可能这辈子都到不了那个速度，所以很多时候，我更愿意读中文。",
   },
   raceTitle: { en: "Which language do you read faster?", zh: "你读哪种语言更快？" },
   philosophy: {
-    en: "My view is this: today, unless your work is linguistics, philosophy or translation, exploring where words come from matters less. What matters most is turning every language into your mother tongue through excellent translation.",
-    zh: "我的想法恰恰是：在这个时代，如果你不是做语言学、哲学或翻译的人，探究词源就没那么重要。更重要的，是借助优秀的翻译，把所有语言都变成你的母语。",
+    en: "My view is this: unless you work in linguistics, philosophy or translation, knowing where words come from matters little today. What matters more is excellent translation, which can turn every language into your mother tongue.",
+    zh: "我的想法是：如今，除非你做语言学、哲学或翻译，否则探究词源没那么重要。更重要的，是借助优秀的翻译，把所有语言都变成你的母语。",
   },
   soWe: { en: "So we built this extension.", zh: "所以我们做了这个插件。" },
 
@@ -48,24 +48,24 @@ const copy = {
 
   numbersTitle: { en: "In numbers", zh: "数字" },
   numbersNote: {
-    en: "Measured on 28 November 2026 over 26 real pages (MDN, the React docs, Wikipedia, Paul Graham's essays and others) with DeepSeek flash, translating into Simplified Chinese. Cost is the tokens each page used, priced at DeepSeek's listed peak rate; off-peak hours cost half. Re-reading is free because translations are kept on your device.",
-    zh: "实测于 2026 年 11 月 28 日：26 个真实网页（MDN、React 文档、Wikipedia、Paul Graham 的文章等），用 DeepSeek flash 翻成简体中文。成本是每页实际用掉的 token 按 DeepSeek 公布的高峰价算的，非高峰时段减半。再读不花钱，是因为译文存在你自己的设备上。",
+    en: "Measured on 28 November 2026 by translating 26 real pages (MDN, the React docs, Wikipedia, Paul Graham's essays and others) into Simplified Chinese with DeepSeek flash. Cost is the tokens each page used, times DeepSeek's listed peak price; off-peak hours cost half. Reading a page again is free because its translation is kept on your device.",
+    zh: "2026 年 11 月 28 日实测：用 DeepSeek flash 把 26 个真实网页（MDN、React 文档、Wikipedia、Paul Graham 的文章等）翻成简体中文。成本按每页实际用掉的 token 和 DeepSeek 公布的高峰价计算，非高峰时段减半。译文存在你自己的设备上，所以再读一遍不花钱。",
   },
 
   howTitle: { en: "How to use it", zh: "怎么用" },
   languages: {
-    en: "Translates into Simplified Chinese, Traditional Chinese, Japanese, Korean or English, from any language.",
-    zh: "可以从任何语言翻成简体中文、繁體中文、日本語、한국어 或 English。",
+    en: "It translates from any language into Simplified Chinese, Traditional Chinese, Japanese, Korean or English.",
+    zh: "能把任何语言翻成简体中文、繁体中文、日语、韩语或英语。",
   },
 
   getTitle: { en: "Get it", zh: "下载" },
   unpacked: {
-    en: "Until the store listing is live, you can build it from source: clone the repository, run npm install and npm run build, open chrome://extensions, turn on Developer mode, choose Load unpacked and pick the .output/chrome-mv3 folder.",
-    zh: "上架之前，可以从源码装：克隆仓库，运行 npm install 和 npm run build，打开 chrome://extensions，开启「开发者模式」，点「加载已解压的扩展程序」，选 .output/chrome-mv3 文件夹。",
+    en: "Until the store listing is live, you can build it from source. Clone the repository, then run npm install and npm run build. Open chrome://extensions, turn on Developer mode, choose Load unpacked and pick the .output/chrome-mv3 folder.",
+    zh: "上架之前，可以从源码装。先克隆仓库，运行 npm install 和 npm run build。再打开 chrome://extensions，开启「开发者模式」，点「加载已解压的扩展程序」，选 .output/chrome-mv3 文件夹。",
   },
   privacy: {
     en: "No account, no server of ours, no analytics. Page text goes from your browser straight to the translation service you chose, and only for pages you translate.",
-    zh: "没有账号，没有我们自己的服务器，没有统计。网页文字只在你翻译时，从你的浏览器直接发给你选的翻译服务。",
+    zh: "没有账号，没有我们自己的服务器，没有统计。只有你翻译某一页时，这一页的文字才会从你的浏览器直接发给你选的翻译服务。",
   },
 } satisfies Record<string, Text>;
 
@@ -79,11 +79,11 @@ const shots: ProjectImage[] = [
 
 const numbers: { value: string; label: Text }[] = [
   { value: "≈ $0.015", label: { en: "per page, on average", zh: "平均每页成本" } },
-  { value: "1.5 s", label: { en: "until the first screen reads in your language (median)", zh: "首屏变成译文的时间（中位数）" } },
+  { value: "1.5 s", label: { en: "until the first screen is translated (median)", zh: "首屏变成译文的时间（中位数）" } },
   { value: "15.6 s", label: { en: "until the whole page is done (median)", zh: "整页翻完的时间（中位数）" } },
-  { value: "$0", label: { en: "to read a translated page again", zh: "再读一遍已翻过的页面" } },
-  { value: "9,165 / 9,165", label: { en: "links kept, across the 26 pages", zh: "26 页里保留下来的链接" } },
-  { value: "2,719 / 2,719", label: { en: "pieces of code kept, never translated", zh: "保留下来的代码，一处没翻" } },
+  { value: "$0", label: { en: "to read a translated page again", zh: "已翻过的页面，再读一遍" } },
+  { value: "9,165 / 9,165", label: { en: "links kept, across the 26 pages", zh: "26 页里的链接，全部保留" } },
+  { value: "2,719 / 2,719", label: { en: "pieces of code left exactly as they were", zh: "代码原样保留，一处没翻" } },
 ];
 
 const steps: { title: Text; body: Text }[] = [
@@ -104,15 +104,15 @@ const steps: { title: Text; body: Text }[] = [
   {
     title: { en: "Click again for the original", zh: "再点一下回到原文" },
     body: {
-      en: "You get the page exactly as it is now, not as it was when you started.",
+      en: "You get the page as it is now, not as it was when you started translating.",
       zh: "回来的是页面此刻的样子，不是你开始翻译时的旧样子。",
     },
   },
   {
-    title: { en: "Always translate a site", zh: "对某个网站总是翻译" },
+    title: { en: "Always translate a site", zh: "让常读的网站自动翻译" },
     body: {
-      en: "Turn it on for sites you read often, and their pages open already translated.",
-      zh: "对常读的网站打开它，以后它的页面一打开就是译文。",
+      en: "Turn this on for a site you read often, and its pages open already translated.",
+      zh: "给一个网站打开这个开关，以后这个网站的页面一打开就是译文。",
     },
   },
 ];

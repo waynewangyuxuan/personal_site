@@ -14,7 +14,7 @@ const passages = [
   },
   {
     lang: "zh" as const,
-    text: "茶最早是作为药传到欧洲的，后来才成了习惯。商人一点一点地卖，医生们争论它到底是安神还是伤神。不到一百年，茶就便宜到工人一天能喝好几杯。围绕它长出了一整片产业：为了跑得快而造的船，仿照中国茶杯烧制的瓷器，还有为了欧洲人加进茶里的那点甜而开辟的甘蔗种植园。一种当初装在医生药箱里来到欧洲的植物，最后塑造了贸易航线、帝国，以及一个普通工作日的节奏。",
+    text: "茶最早是作为药传到欧洲的，后来才成了习惯。商人一点一点地卖，医生们争论它到底是安神还是伤神。不到一百年，茶就便宜到工人一天能喝好几杯。围绕茶长出了一整片产业：人们造更快的船来运茶，仿照中国茶杯烧瓷器，还开辟甘蔗种植园，供应欧洲人加进茶里的那点糖。这种植物当初装在医生的药箱里来到欧洲，最后却改变了贸易航线和帝国，也改变了普通人一天的作息。",
   },
 ];
 
@@ -26,8 +26,8 @@ const copy = {
   again: { en: "Try again", zh: "再来一次" },
   hidden: { en: "The text appears when you start. Read it the way you normally would.", zh: "点开始后文字才出现。按你平时的速度读就好。" },
   note: {
-    en: "Two different passages of about the same length, not a controlled experiment.",
-    zh: "两段内容不同、长度相近，不是严格的实验。",
+    en: "The two passages differ but are about the same length. This is not a controlled experiment.",
+    zh: "两段内容不同，长度相近。这不是严格的实验。",
   },
 };
 
@@ -65,10 +65,12 @@ export function ReadingRace({ lang }: { lang: Lang }) {
     if (ratio < 1.1) {
       return lang === "zh" ? "两种语言你读得差不多快。" : "You read both at about the same speed.";
     }
-    const name = label[faster][lang];
+    const slower = faster === "zh" ? "en" : "zh";
+    const multiple = ratio.toFixed(1);
+    // "快 N 倍" reads two ways in Chinese, so say it as a multiple of the slower speed.
     return lang === "zh"
-      ? `你读${name}快 ${ratio.toFixed(1)} 倍。`
-      : `You read ${name} ${ratio.toFixed(1)}× faster.`;
+      ? `你读${label[faster].zh}的速度，是读${label[slower].zh}的 ${multiple} 倍。`
+      : `You read ${label[faster].en} ${multiple} times as fast as ${label[slower].en}.`;
   };
 
   return (
