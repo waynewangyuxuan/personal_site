@@ -97,7 +97,7 @@ export const projects = [
 export const experience = [
   {
     company: "TikTok Ads",
-    role: "TikTok Ads customer support agent",
+    role: "Software Engineering Intern",
     period: "Jun – Sep 2026",
     location: "San Jose, CA",
     highlights: ["Support-ticket agents"],
