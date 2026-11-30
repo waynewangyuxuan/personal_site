@@ -10,10 +10,7 @@ const info = {
     {
       period: "Jun 2026 - Sep 2026",
       company: { en: "TikTok Ads", zh: "TikTok Ads" },
-      role: {
-        en: "TikTok Ads customer support agent · San Jose",
-        zh: "TikTok Ads 客服 Agent · San Jose",
-      },
+      role: { en: "Software Engineering Intern", zh: "软件工程实习" },
       description: {
         en: "Agents that read, route, and resolve support tickets",
         zh: "让 agent 读懂工单、分派工单、解决工单",
