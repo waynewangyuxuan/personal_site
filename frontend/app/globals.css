@@ -453,42 +453,115 @@ h3 {
 }
 
 /* ============================================
-   BORDERLESS WORDMARK
-   The name runs out of its box. The box line passes behind the letters,
-   which are cut out of it by a stroke in the page color.
+   BORDERLESS PAGE
+   Each block has a border the visitor drags. On one side the ground is ink and the
+   text is translated. Text is laid out once and takes its color from the ground.
    ============================================ */
-.bl-mark {
-  position: relative;
-  display: inline-block;
-  line-height: 1;
-  padding-left: 0.24em;
+.bl-page {
+  overflow-x: clip;
 }
-.bl-mark::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: -0.2em;
-  bottom: -0.24em;
-  width: calc(100% - 0.92em);
-  border: max(1.2px, 0.036em) solid currentColor;
-}
-.bl-mark b {
-  position: relative;
-  font-weight: inherit;
-  paint-order: stroke fill;
-  -webkit-text-stroke: 0.3em var(--page-bg, var(--paper));
-}
-/* The icon is a dark square; on a dark page it turns light. */
-[data-theme="dark"] .bl-icon {
-  filter: invert(1) hue-rotate(180deg);
+.bl-page .section-label {
+  font-size: 0.8125rem;
 }
 
-/* Borderless page: a block fades in as the translation reaches it. */
-@keyframes bl-swap {
-  from { opacity: 0; filter: blur(3px); }
-  to { opacity: 1; filter: none; }
+/* The ground of a block: the page's own color, and ink on the translated side. */
+.bl-paper {
+  background-color: var(--page-bg, #f0e8df);
 }
-.bl-swap { animation: bl-swap 0.45s ease-out; }
-@media (prefers-reduced-motion: reduce) {
-  .bl-swap { animation: none; }
+.bl-ink,
+.bl-cut {
+  background-color: #1c1917;
+}
+[data-theme="dark"] .bl-ink,
+[data-theme="dark"] .bl-cut {
+  background-color: #f0e8df;
+}
+
+/* Text and line work on a block. "difference" makes each pixel contrast with the ground under
+   it, so one line of text is dark on paper and light on ink without being drawn twice. The
+   colors below are chosen for what they turn into, not for how they look by themselves:
+   on paper they come out near ink, on ink they come out near paper, in both themes. */
+.bl-x {
+  mix-blend-mode: difference;
+  color: #e9e3dc;
+}
+.bl-x .bl-soft,
+.bl-x .section-label {
+  color: #a8a39c;
+}
+.bl-x .bl-solid {
+  background-color: #e9e3dc;
+  color: #060504;
+}
+.bl-x .bl-outline {
+  border: 1.5px solid #a8a39c;
+}
+.bl-x .bl-chip {
+  background-color: #1f1d1a;
+}
+.bl-x .bl-rule {
+  border-color: #6b6763;
+}
+
+/* A piece the border really cuts: its translated version sits on ink in the page's color. */
+.bl-cut {
+  color: var(--page-bg, #f0e8df);
+}
+
+/* The extension's icon is a dark tile; flip it wherever the ground is dark. */
+[data-theme="dark"] .bl-icon,
+.bl-icon-alt {
+  filter: invert(1) hue-rotate(180deg);
+}
+[data-theme="dark"] .bl-icon-alt {
+  filter: none;
+}
+
+/* The handle on a border: a ring that sits half on each side. */
+.bl-grip {
+  background-color: var(--page-bg, var(--paper));
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+
+/* The name, as large as the screen allows. Two Chinese characters are set larger to fill the
+   same line as the ten Latin letters, and the line keeps one height in both versions. */
+.bl-name {
+  display: flex;
+  align-items: flex-end;
+  height: 0.95em;
+  font-size: clamp(3.4rem, 17.5vw, 16rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.bl-name:lang(zh) {
+  letter-spacing: 0.02em;
+}
+.bl-name:lang(zh) > * {
+  font-size: 1.12em;
+  line-height: 0.82;
+}
+
+/* Running display text. English and Chinese share these lines clause by clause, so the leading
+   is one fixed measure that suits both: looser than English alone would need, because Chinese
+   characters fill their whole box. Chinese is set at the same size; it already looks as large. */
+.bl-lead {
+  font-size: clamp(1.375rem, 2.5vw, 2rem);
+  line-height: 1.55;
+  letter-spacing: -0.012em;
+}
+.bl-quote {
+  font-size: clamp(1.75rem, 4.4vw, 3.5rem);
+  line-height: 1.32;
+  letter-spacing: -0.022em;
+}
+.bl-lead :lang(zh),
+.bl-quote :lang(zh) {
+  letter-spacing: 0.01em;
+}
+.bl-figure {
+  font-size: clamp(2.4rem, 6.5vw, 5rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
 }
