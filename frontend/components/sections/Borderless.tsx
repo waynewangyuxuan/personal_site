@@ -13,8 +13,8 @@ import { ReadingRace } from "@/components/borderless/ReadingRace";
 import { Specimen } from "@/components/borderless/Specimen";
 
 const REPO_URL = "https://github.com/waynewangyuxuan/borderless";
-// Set once the Chrome Web Store listing is live; until then the button says it is coming.
-const STORE_URL: string | null = null;
+// The Chrome Web Store listing; with null the button says it is coming.
+const STORE_URL: string | null = "https://chromewebstore.google.com/detail/olnmmnkfpaeplofagjninkmgimfodjde";
 
 const sourceLabel: Record<Lang, string> = { en: "Source on GitHub", zh: "GitHub 上的源码" };
 
