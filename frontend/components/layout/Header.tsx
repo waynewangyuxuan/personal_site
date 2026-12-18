@@ -11,6 +11,8 @@ import { usePathname } from "next/navigation";
 export function Header() {
   const { t } = useI18n();
   const pathname = usePathname();
+  const goOn = ["/go-on", "/pianke"].includes(pathname.replace(/\/$/, ""));
+  const productPage = goOn || pathname.startsWith("/borderless");
   const [hasScrolled, setHasScrolled] = useState(false);
 
   const navItems = [
@@ -30,15 +32,15 @@ export function Header() {
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
     // A project's own page sits under Projects.
-    if (href === "/projects" && ["/pianke", "/borderless"].some((page) => pathname.startsWith(page))) return true;
+    if (href === "/projects" && productPage) return true;
     return pathname.startsWith(href);
   };
 
   return (
     <motion.header
       className="fixed top-0 left-0 right-0 z-50 page-container"
-      // The Borderless page runs ink blocks under the header, so the header keeps the page color.
-      style={pathname.startsWith("/borderless") ? { backgroundColor: "var(--page-bg)" } : undefined}
+      // Keep product artwork from showing through the navigation.
+      style={productPage ? { backgroundColor: "var(--page-bg)" } : undefined}
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
@@ -46,7 +48,7 @@ export function Header() {
       <nav
         className={cn(
           "flex items-center justify-between py-4 -mx-4 px-4 transition-all duration-300",
-          hasScrolled
+          hasScrolled && !goOn
             ? "bg-[var(--background)]/90 backdrop-blur-sm"
             : "bg-transparent"
         )}

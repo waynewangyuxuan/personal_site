@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 32" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="ink">
+      <stop stop-color="#ffc44d" stop-opacity=".7"/>
+      <stop offset=".06" stop-color="#ffcc63" stop-opacity=".6"/>
+      <stop offset=".46" stop-color="#ffd074" stop-opacity=".65"/>
+      <stop offset=".87" stop-color="#ffcb5d" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffc75a" stop-opacity=".74"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#ink)" d="M3 7Q5 5 17 6C48 5 67 8.5 112 6.7S172 6 204 5.8Q218 5 251 5.9T303 5L317 4Q321 4.5 319 10L317 26Q317 28 306 27C273 29 260 26.7 223 27S184 29.3 141 28L87 28.6Q50 27.3 18 29L2 28Q0 28 .6 23Z"/>
+  <path fill="#ffbe37" opacity=".21" d="M2 12L4 4Q21 3 58 6T128 5Q164 3.5 199 6T280 5L318 3L317 9C256 12 226 7 172 10S61 9 2 12Z"/>
+  <path fill="#ffb735" opacity=".17" d="M1 24Q35 21 66 23T160 24Q184 22.2 227 24L318 22L315 28Q280 27 205 29Q157 31 111 28T23 30L1 29Z"/>
+  <path fill="none" stroke="#fffefa" opacity=".28" d="M4 8Q30 6.5 83 9M138 26Q164 27.5 199 25M231 8Q252 9 288 7M2 26L36 25M287 21L317 20"/>
+</svg>
