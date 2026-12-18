@@ -18,8 +18,8 @@ const screens = [
     name: { en: "Read", zh: "划线" },
     icon: BookOpen,
     caption: {
-      en: "Highlight a sentence in the transcript. Save the frame beside it and leave yourself a note.",
-      zh: "在文稿里划下一句话，存下那一帧，圈出日历上的细节。蓝色的字是你写的想法。",
+      en: "Highlight Lauren’s words, draw a box around the top of the diagram and jot down what came to mind.",
+      zh: "小Lin讲到物价涨到了原来的十倍。划下这句，圈出图里的 29 和 296，记下刚冒出来的问题。",
     },
     image: goOnProject.preview,
   },
@@ -28,12 +28,12 @@ const screens = [
     name: { en: "Replay", zh: "回看" },
     icon: Play,
     caption: {
-      en: "Click the picture to play from 00:58. Ask about that moment and check the answer against the transcript.",
-      zh: "点笔记里的画面，回到 00:28。想知道小满为什么只留了一颗星，就在播放器下方接着问。",
+      en: "Click the saved frame to return to 02:09. Ask why a check belongs in CI and follow the answer back to the talk.",
+      zh: "点笔记里的图，回到 02:33。想知道那两个数字该怎么看，就在播放器下方接着问。",
     },
     image: {
-      en: { src: `${goOnAssets}/watch-en.webp`, alt: "The open book at 00:58, with a question and its source below the player." },
-      zh: { src: `${goOnAssets}/watch-zh.webp`, alt: "播放器回到 00:28 的日历画面，下面的回答带着可核对的时间出处。" },
+      en: { src: `${goOnAssets}/watch-en.webp`, alt: "Playback at 02:09 with the inverted pyramid, two notes and a question about automated checks." },
+      zh: { src: `${goOnAssets}/watch-zh.webp`, alt: "播放器回到 02:33 的美国 CPI 曲线，下方的回答附上了原话出处。" },
     },
   },
   {
@@ -41,12 +41,12 @@ const screens = [
     name: { en: "Ask", zh: "追问" },
     icon: MessageCircle,
     caption: {
-      en: "Did she keep leaving a book open? Ask across the creator’s videos. The answer links to the next episode at 01:05.",
-      zh: "小满后来怎么判断一个功能有没有用？下文查了两期视频，点回答里的 00:58，就能读到下一期的原话。",
+      en: "When should a review comment become a lint rule? Click the citation at 08:41 to check Lauren’s words alongside the answer.",
+      zh: "六十年涨到原来的十倍，平均每年涨多少？点回答中的 02:33，边看估算，边核对小Lin说的原话。",
     },
     image: {
-      en: { src: `${goOnAssets}/ask-en.webp`, alt: "Two Studio Letters videos, with the answer about a pencil and an unfinished question beside the cited transcript." },
-      zh: { src: `${goOnAssets}/ask-zh.webp`, alt: "跨两期视频追问小满的收藏习惯，右侧是她讲到为什么会重新读收藏的原话。" },
+      en: { src: `${goOnAssets}/ask-en.webp`, alt: "A question about lint rules with Lauren’s words about code comments at 08:41 highlighted beside the answer." },
+      zh: { src: `${goOnAssets}/ask-zh.webp`, alt: "对话里的年均涨幅估算和 02:33 的视频原话并排显示。" },
     },
   },
   {
@@ -58,8 +58,8 @@ const screens = [
       zh: "导出 Markdown 或存到 Obsidian，原话、截图和时点链接都在。也可以把文字和链接发到 Notion。",
     },
     image: {
-      en: { src: `${goOnAssets}/export-en.webp`, alt: "Markdown export preview with the frame, quote, thought and a link to 00:58." },
-      zh: { src: `${goOnAssets}/export-zh.webp`, alt: "导出前预览两条笔记，第一条保留了框选的日历、原话、想法和 00:28 的链接。" },
+      en: { src: `${goOnAssets}/export-en.webp`, alt: "Markdown preview with Lauren’s diagram, a highlighted detail, a personal note and the link to 02:09." },
+      zh: { src: `${goOnAssets}/export-zh.webp`, alt: "导出前预览两条笔记，第一条保留了框选的 CPI 图、原话、想法和 02:33 的链接。" },
     },
   },
 ];
@@ -119,7 +119,7 @@ function ReaderTour() {
           </button>
         </div>
         <figcaption>
-          <span>{zh ? "下文开发版 · 视频和问答均为虚构示例" : "Go On preview · Sample videos and conversations are fictional."}</span>
+          <span>{zh ? "下文开发版 · 原片节选，笔记和问答为示例" : "Go On preview · Original excerpts with sample notes and answers."}</span>
           {large && <span>{zh ? "左右滑动查看全图" : "Scroll sideways to explore"}</span>}
         </figcaption>
       </figure>
@@ -146,13 +146,13 @@ export function GoOn() {
               <span>{zh ? "Go On" : "下文"}</span>
             </span>
             <span className={styles.headline}>
-              {zh ? <>从那一句，<br /><em>接着读</em>下去。</> : <>Pick up where<br />you <em>paused.</em></>}
+              {zh ? <>从那一秒，<br /><em>接着想。</em></> : <>Pick up where<br />you <em>paused.</em></>}
             </span>
           </h1>
           <p className={styles.lede}>
             {zh
-              ? "在 Mac 上读 B 站和 YouTube 视频。划下一句话，记住当时的画面。下次点一下笔记，就能回到那一秒。"
-              : "Read Bilibili and YouTube videos on your Mac. Save a line and the frame that goes with it. One click takes you back to that moment."}
+              ? "在 Mac 上给 B 站和 YouTube 视频做笔记。划一句话，圈出画面里的细节。点一下笔记，就能回到当时那一秒。"
+              : "Take notes on YouTube and Bilibili videos on your Mac. Click a quote or a saved frame to jump back to that moment."}
           </p>
           <div className={styles.actions}>
             <a href="#inside" className={styles.primary}>

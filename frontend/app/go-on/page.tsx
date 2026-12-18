@@ -12,7 +12,7 @@ const share = {
   url: imageOrigin + goOnAssets + "/share.png",
   width: 1200,
   height: 630,
-  alt: "Go On · 下文 with an open book, a highlighted line and the note saved at 00:58.",
+  alt: "Go On · 下文 with two notes from Lauren Tan’s AI Engineer talk, saved at 02:09 and 08:41.",
 };
 
 export const metadata: Metadata = {

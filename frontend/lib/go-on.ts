@@ -10,17 +10,17 @@ export const goOnProject = {
   url: "/go-on/",
   place: "Mac",
   line: {
-    en: "Read Bilibili and YouTube videos on your Mac. Save a line or a frame and return to the moment you marked.",
+    en: "Take notes on YouTube and Bilibili videos on your Mac. Click a line or a frame to pick up where you paused.",
     zh: "给 B 站和 YouTube 视频记笔记，点原话或截图就能回到那一秒。",
   },
   preview: {
     en: {
       src: `${goOnAssets}/read-en.webp`,
-      alt: "Go On with a transcript and a note at 00:58 that pairs a highlighted line with a frame of an open book.",
+      alt: "Go On with a highlighted line from Lauren Tan’s talk and the top two layers of her diagram marked at 02:09.",
     },
     zh: {
       src: `${goOnAssets}/read-zh.webp`,
-      alt: "下文的文稿和笔记并排显示，00:28 的原话旁保留着圈出日历的画面和自己的想法。",
+      alt: "下文里，左边是小Lin说的通胀视频文稿，右边是 02:33 的 CPI 曲线和自己的问题。",
     },
   },
 };
