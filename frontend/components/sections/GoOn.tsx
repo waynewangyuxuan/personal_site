@@ -18,8 +18,8 @@ const screens = [
     name: { en: "Read", zh: "划线" },
     icon: BookOpen,
     caption: {
-      en: "Highlight Lauren’s words, draw a box around the top of the diagram and jot down what came to mind.",
-      zh: "小Lin讲到物价涨到了原来的十倍。划下这句，圈出图里的 29 和 296，记下刚冒出来的问题。",
+      en: "Skim the transcript until Lauren mentions “the first two layers.” Mark them on the slide and jot down the bug you keep catching.",
+      zh: "读到「10 倍」，停下来看看那张图。圈出 29 和 296，在旁边写下「平均每年涨多少？」",
     },
     image: goOnProject.preview,
   },
@@ -28,8 +28,8 @@ const screens = [
     name: { en: "Replay", zh: "回看" },
     icon: Play,
     caption: {
-      en: "Click the saved frame to return to 02:09. Ask why a check belongs in CI and follow the answer back to the talk.",
-      zh: "点笔记里的图，回到 02:33。想知道那两个数字该怎么看，就在播放器下方接着问。",
+      en: "The next day, click the frame in your note to hear Lauren explain the diagram again at 02:09. Ask which checks belong in CI.",
+      zh: "第二天，点笔记里的图就能回到 02:33。再听一遍小Lin的解释，接着问那两个数字该怎么看。",
     },
     image: {
       en: { src: `${goOnAssets}/watch-en.webp`, alt: "Playback at 02:09 with the inverted pyramid, two notes and a question about automated checks." },
@@ -150,13 +150,14 @@ export function GoOn() {
             </span>
           </h1>
           <p className={styles.lede}>
+            <span>{goOnProject.tagline[lang]}</span>
             {zh
-              ? "在 Mac 上给 B 站和 YouTube 视频做笔记。划一句话，圈出画面里的细节。点一下笔记，就能回到当时那一秒。"
-              : "Take notes on YouTube and Bilibili videos on your Mac. Click a quote or a saved frame to jump back to that moment."}
+              ? "十分钟的讲解，你可以扫着文稿读完。也可以花十分钟琢磨一张图，记两笔。"
+              : "Skim the transcript of a ten‑minute talk or spend ten minutes taking notes on a single slide."}
           </p>
           <div className={styles.actions}>
             <a href="#inside" className={styles.primary}>
-              {zh ? "看看怎么用" : "See how it works"}<ArrowDown size={17} aria-hidden="true" />
+              {zh ? "看 Mac 版演示" : "See the Mac app"}<ArrowDown size={17} aria-hidden="true" />
             </a>
             <a href="#mac" className={styles.textLink}>{zh ? "版本说明" : "Release status"}</a>
           </div>

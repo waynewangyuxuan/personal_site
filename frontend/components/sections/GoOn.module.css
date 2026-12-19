@@ -112,9 +112,10 @@
   margin-top: 24px;
   color: var(--muted);
   font: 400 clamp(16px, 1.28vw, 18px)/1.68 var(--ui);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
+.lede span { display: block; }
 .lede:lang(zh) { line-height: 1.85; }
 
 .actions {

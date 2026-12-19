@@ -7,7 +7,7 @@ const origin = "https://waynewangyuxuan.com";
 const canonical = origin + goOnProject.url;
 const imageOrigin = process.env.NEXT_PUBLIC_BASE_PATH ? new URL(siteConfig.url).origin : origin;
 const title = "Go On · 下文";
-const description = "Take video notes on your Mac. Highlight a line or save a frame, then jump back to the original moment. 在 Mac 上读 B 站和 YouTube 视频，随时从笔记回到原片。";
+const description = `${goOnProject.line.en} ${goOnProject.line.zh}`;
 const share = {
   url: imageOrigin + goOnAssets + "/share.png",
   width: 1200,

@@ -2,6 +2,11 @@ import { projectAsset } from "@/lib/utils";
 
 export const goOnAssets = projectAsset("go-on");
 
+const tagline = {
+  en: "Watch YouTube and Bilibili at your own pace.",
+  zh: "按自己的节奏看 B 站和 YouTube。",
+};
+
 export const goOnProject = {
   slug: "go-on",
   name: "Go On",
@@ -9,9 +14,10 @@ export const goOnProject = {
   icon: { src: `${goOnAssets}/logo.svg` },
   url: "/go-on/",
   place: "Mac",
+  tagline,
   line: {
-    en: "Take notes on YouTube and Bilibili videos on your Mac. Click a line or a frame to pick up where you paused.",
-    zh: "给 B 站和 YouTube 视频记笔记，点原话或截图就能回到那一秒。",
+    en: `${tagline.en} Take notes on your Mac and jump back to any moment you’ve saved.`,
+    zh: `${tagline.zh}在 Mac 上读文稿、记笔记，点一张截图就能回到那一秒。`,
   },
   preview: {
     en: {
