@@ -11,7 +11,7 @@ import styles from "./GoOn.module.css";
 
 // The main link follows new releases. A numbered download must keep serving the exact build.
 const macDownload = "https://download.waynewangyuxuan.com/pianke/Pianke.dmg";
-const macVersion = "0.25.0";
+const macVersion = "0.25.1";
 const versionedDownload = `https://download.waynewangyuxuan.com/pianke/Pianke-${macVersion}.dmg`;
 
 const screens = [
@@ -209,8 +209,8 @@ export function GoOn() {
             ? "Apple 芯片 · macOS 26.2 或更新版本 · 已通过 Apple 公证"
             : "Apple silicon · macOS 26.2 or later · Notarized by Apple"}</span>
           <p>{zh
-            ? "已经装了「片刻」？先用 ⌘Q 退出多开的副本，再从「片刻」菜单选择「检查更新…」。资料库会保留，文件名可能仍是「片刻.app」，不用再装一份。"
-            : "Already using Pianke (片刻)? Quit any extra copies with ⌘Q and choose “检查更新…” (Check for Updates) from the 片刻 menu. Your library stays in place. The file may still be called 片刻.app after the update."}</p>
+            ? "已经装了「片刻」？先用 ⌘Q 退出多开的副本，再从应用菜单选「检查更新…」。更新后首次打开，「片刻」会自动改名为「下文」，资料库照旧。若你改过名字、同一文件夹已有「下文」，或没有改名权限，应用会保留原名。"
+            : "Already using Pianke (片刻)? Quit any extra copies with ⌘Q, then choose “检查更新…” (Check for Updates) from the app menu. On first launch, Finder shows Go On in English or 下文 in Chinese. Your library stays in place. The app keeps its name if you renamed it, the new name is taken, or you lack permission to rename it."}</p>
         </div>
       </section>
       <Link className={styles.back} href="/projects/"><ArrowLeft size={16} aria-hidden="true" />{zh ? "全部项目" : "All projects"}</Link>
