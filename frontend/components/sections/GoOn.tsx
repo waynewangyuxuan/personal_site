@@ -9,8 +9,10 @@ import { goOnAssets, goOnProject } from "@/lib/go-on";
 import { GoOnDemo } from "./GoOnDemo";
 import styles from "./GoOn.module.css";
 
-// Existing installations and new downloads share the same release channel.
+// The main link follows new releases. A numbered download must keep serving the exact build.
 const macDownload = "https://download.waynewangyuxuan.com/pianke/Pianke.dmg";
+const macVersion = "0.25.0";
+const versionedDownload = `https://download.waynewangyuxuan.com/pianke/Pianke-${macVersion}.dmg`;
 
 const screens = [
   {
@@ -127,10 +129,10 @@ function ReaderTour() {
   );
 }
 
-function DownloadLink({ zh }: { zh: boolean }) {
+function DownloadLink({ href, children }: { href: string; children: string }) {
   return (
-    <a href={macDownload} className={styles.primary}>
-      <Download size={17} aria-hidden="true" />{zh ? "下载 Mac 版" : "Download for Mac"}
+    <a href={href} className={styles.primary}>
+      <Download size={17} aria-hidden="true" />{children}
     </a>
   );
 }
@@ -164,7 +166,7 @@ export function GoOn() {
               : "Skim the transcript of a ten‑minute talk or spend ten minutes taking notes on a single slide."}
           </p>
           <div className={styles.actions}>
-            <DownloadLink zh={zh} />
+            <DownloadLink href={macDownload}>{zh ? "下载 Mac 版" : "Download for Mac"}</DownloadLink>
             <a href="#inside" className={styles.textLink}>
               {zh ? "看演示" : "See the app"}<ArrowDown size={15} aria-hidden="true" />
             </a>
@@ -198,12 +200,14 @@ export function GoOn() {
         <div>
           <h2 id="availability-title">{zh ? "下文 Mac 版" : "Go On for Mac"}</h2>
           <p>{zh
-            ? "打开 Pianke.dmg，把「下文」拖进「应用程序」。"
-            : "Open Pianke.dmg and drag Go On to Applications."}</p>
-          <DownloadLink zh={zh} />
+            ? "安装包沿用 Pianke 这个名字。打开后，把「下文」拖进「应用程序」。"
+            : "Open the Pianke disk image and drag Go On to Applications."}</p>
+          <DownloadLink href={versionedDownload}>
+            {zh ? `下载 ${macVersion}` : `Download ${macVersion}`}
+          </DownloadLink>
           <span>{zh
-            ? "0.25.0 · Apple 芯片 · macOS 26.2 或更新版本 · 已通过 Apple 公证"
-            : "0.25.0 · Apple silicon · macOS 26.2 or later · Notarized by Apple"}</span>
+            ? "Apple 芯片 · macOS 26.2 或更新版本 · 已通过 Apple 公证"
+            : "Apple silicon · macOS 26.2 or later · Notarized by Apple"}</span>
           <p>{zh
             ? "已经装了「片刻」？先用 ⌘Q 退出多开的副本，再从「片刻」菜单选择「检查更新…」。资料库会保留，文件名可能仍是「片刻.app」，不用再装一份。"
             : "Already using Pianke (片刻)? Quit any extra copies with ⌘Q and choose “检查更新…” (Check for Updates) from the 片刻 menu. Your library stays in place. The file may still be called 片刻.app after the update."}</p>
