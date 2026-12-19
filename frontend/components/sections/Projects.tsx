@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { goOnProject } from "@/lib/go-on";
 import { useI18n } from "@/lib/i18n";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
-import { cn } from "@/lib/utils";
+import { cn, projectAsset } from "@/lib/utils";
 
 type Lang = "en" | "zh";
 
@@ -18,7 +20,7 @@ export interface ProjectImage {
 interface Project {
   slug: string;
   name: string;
-  // Shown in Chinese when the name differs, e.g. Pianke / 片刻.
+  // Shown in Chinese when the name differs, e.g. Go On / 下文.
   nameZh?: string;
   line: Record<Lang, string>;
   // The project's own logo. A bare mark (no rounded square of its own) gets a light tile behind it.
@@ -26,12 +28,13 @@ interface Project {
   url: string;
   place: string;
   images?: ProjectImage[];
+  preview?: Record<Lang, { src: string; alt: string }>;
 }
 
 const projectsData: Project[] = [
   {
     slug: "borderless",
-    icon: { src: "/projects/borderless-icon.svg" },
+    icon: { src: projectAsset("borderless-icon.svg") },
     name: "Borderless",
     nameZh: "无界",
     line: {
@@ -43,45 +46,21 @@ const projectsData: Project[] = [
     place: "Chrome",
     images: [
       {
-        src: "/projects/borderless-paulgraham-zh.jpg",
+        src: projectAsset("borderless-paulgraham-zh.jpg"),
         alt: "A Paul Graham essay translated into Chinese, in the essay's own layout",
         label: { en: "Translated", zh: "译文" },
       },
       {
-        src: "/projects/borderless-paulgraham-en.jpg",
+        src: projectAsset("borderless-paulgraham-en.jpg"),
         alt: "The same Paul Graham essay in the original English",
         label: { en: "Original", zh: "原文" },
       },
     ],
   },
-  {
-    slug: "pianke",
-    icon: { src: "/projects/pianke-icon.png" },
-    name: "Pianke",
-    nameZh: "片刻",
-    line: {
-      en: "Turn Bilibili videos into text you can read, question and play back.",
-      zh: "把 B 站视频变成能读、能问、能回看的文字。",
-    },
-    // A page on this site, with the download.
-    url: "/pianke/",
-    place: "Mac App",
-    images: [
-      {
-        src: "/projects/pianke-read.jpg",
-        alt: "Pianke reading a video about the Mac Studio: a summary in sections with key frames",
-        label: { en: "Read", zh: "阅读" },
-      },
-      {
-        src: "/projects/pianke-watch.jpg",
-        alt: "Pianke answering a question beside the player, with the summary on the right",
-        label: { en: "Watch and ask", zh: "边看边问" },
-      },
-    ],
-  },
+  goOnProject,
   {
     slug: "peel",
-    icon: { src: "/projects/peel-icon.svg" },
+    icon: { src: projectAsset("peel-icon.svg") },
     name: "Peel",
     line: {
       en: "Peel a thought off the current Codex conversation.",
@@ -91,12 +70,12 @@ const projectsData: Project[] = [
     place: "GitHub",
     images: [
       {
-        src: "/projects/peel-overview.png",
+        src: projectAsset("peel-overview.png"),
         alt: "Peel Overview, the branches of one conversation",
         label: { en: "Overview · the branches", zh: "Overview · 分支" },
       },
       {
-        src: "/projects/peel-focus.png",
+        src: projectAsset("peel-focus.png"),
         alt: "Peel Focus, the current Codex conversation",
         label: { en: "Focus · the conversation", zh: "Focus · 对话" },
       },
@@ -104,7 +83,7 @@ const projectsData: Project[] = [
   },
   {
     slug: "nomi",
-    icon: { src: "/projects/nomi-icon.png" },
+    icon: { src: projectAsset("nomi-icon.png") },
     name: "Nomi",
     line: {
       en: "Capture anything, at any time.",
@@ -114,7 +93,7 @@ const projectsData: Project[] = [
     place: "getnomi.net",
     images: [
       {
-        src: "/projects/nomi.png",
+        src: projectAsset("nomi.png"),
         alt: "Nomi window with quick capture, the next event, and a running agent",
         label: { en: "Nomi", zh: "Nomi" },
       },
@@ -122,7 +101,7 @@ const projectsData: Project[] = [
   },
   {
     slug: "vibehub",
-    icon: { src: "/projects/vibehub-icon.svg", tile: true },
+    icon: { src: projectAsset("vibehub-icon.svg"), tile: true },
     name: "VibeHub",
     line: {
       en: "Keep teams aligned when everyone moves faster.",
@@ -132,7 +111,7 @@ const projectsData: Project[] = [
     place: "vibehub.team",
     images: [
       {
-        src: "/projects/vibehub.png",
+        src: projectAsset("vibehub.png"),
         alt: "VibeHub Ticket Workbench, a graph of tickets and the one that is ready",
         label: { en: "VibeHub", zh: "VibeHub" },
       },
@@ -140,7 +119,7 @@ const projectsData: Project[] = [
   },
   {
     slug: "where2meet",
-    icon: { src: "/projects/where2meet-icon.svg", tile: true },
+    icon: { src: projectAsset("where2meet-icon.svg"), tile: true },
     name: "Where2Meet",
     line: {
       en: "Meet in the middle — fair by travel time.",
@@ -150,7 +129,7 @@ const projectsData: Project[] = [
     place: "where2meet.org",
     images: [
       {
-        src: "/projects/where2meet.png",
+        src: projectAsset("where2meet.png"),
         alt: "Where2Meet landing, meeting form beside a map of everyone's locations",
         label: { en: "Where2Meet", zh: "Where2Meet" },
       },
@@ -302,7 +281,18 @@ export function Projects() {
               transition={{ duration: 0.5, delay: 0.05 * index, ease }}
             >
               {internal ? (
-                <Link href={project.url} className="group block">{heading}</Link>
+                <Link href={project.url} className="group block">
+                  {heading}
+                  {project.preview && (
+                    <Image
+                      src={project.preview[lang].src}
+                      alt={project.preview[lang].alt}
+                      width={2720}
+                      height={1640}
+                      className="mt-5 h-auto w-full rounded-xl border border-black/10 transition-shadow group-hover:shadow-md"
+                    />
+                  )}
+                </Link>
               ) : (
                 <a href={project.url} target="_blank" rel="noopener noreferrer" className="group block">{heading}</a>
               )}

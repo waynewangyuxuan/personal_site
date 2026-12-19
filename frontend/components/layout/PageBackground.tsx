@@ -7,7 +7,8 @@ import { useTheme } from "@/lib/theme";
 const lightBg: Record<string, string> = {
   "/": "#fafaf9",
   "/projects": "#f0e8df",
-  "/pianke": "#f0e8df",
+  "/go-on": "#f4f1e9",
+  "/pianke": "#f4f1e9",
   "/borderless": "#f0e8df",
   "/research": "#e8ecf2",
   "/writing": "#f0ede4",
@@ -17,7 +18,8 @@ const lightBg: Record<string, string> = {
 const darkBg: Record<string, string> = {
   "/": "#1a1918",
   "/projects": "#23201c",
-  "/pianke": "#23201c",
+  "/go-on": "#201e1b",
+  "/pianke": "#201e1b",
   "/borderless": "#23201c",
   "/research": "#1c1f25",
   "/writing": "#2d2a24",
