@@ -3,14 +3,16 @@
 import { useState, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowLeft, ArrowUpRight, BookOpen, Download, MessageCircle, Play, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowDown, ArrowLeft, BookOpen, Download, MessageCircle, Play, ZoomIn, ZoomOut } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { goOnAssets, goOnProject } from "@/lib/go-on";
 import { GoOnDemo } from "./GoOnDemo";
 import styles from "./GoOn.module.css";
 
-// The rolling Pianke.dmg URL can change under an older description.
-const previousRelease = "https://download.waynewangyuxuan.com/pianke/Pianke-0.24.0.dmg";
+// The main link follows new releases. A numbered download must keep serving the exact build.
+const macDownload = "https://download.waynewangyuxuan.com/pianke/Pianke.dmg";
+const macVersion = "0.25.0";
+const versionedDownload = `https://download.waynewangyuxuan.com/pianke/Pianke-${macVersion}.dmg`;
 
 const screens = [
   {
@@ -119,11 +121,19 @@ function ReaderTour() {
           </button>
         </div>
         <figcaption>
-          <span>{zh ? "下文开发版 · 原片节选，笔记和问答为示例" : "Go On preview · Original excerpts with sample notes and answers."}</span>
+          <span>{zh ? "原片节选，笔记和问答为示例" : "Original excerpts with sample notes and answers."}</span>
           {large && <span>{zh ? "左右滑动查看全图" : "Scroll sideways to explore"}</span>}
         </figcaption>
       </figure>
     </section>
+  );
+}
+
+function DownloadLink({ href, children }: { href: string; children: string }) {
+  return (
+    <a href={href} className={styles.primary}>
+      <Download size={17} aria-hidden="true" />{children}
+    </a>
   );
 }
 
@@ -156,11 +166,14 @@ export function GoOn() {
               : "Skim the transcript of a ten‑minute talk or spend ten minutes taking notes on a single slide."}
           </p>
           <div className={styles.actions}>
-            <a href="#inside" className={styles.primary}>
-              {zh ? "看 Mac 版演示" : "See the Mac app"}<ArrowDown size={17} aria-hidden="true" />
+            <DownloadLink href={macDownload}>{zh ? "下载 Mac 版" : "Download for Mac"}</DownloadLink>
+            <a href="#inside" className={styles.textLink}>
+              {zh ? "看演示" : "See the app"}<ArrowDown size={15} aria-hidden="true" />
             </a>
-            <a href="#mac" className={styles.textLink}>{zh ? "版本说明" : "Release status"}</a>
           </div>
+          <a href="#mac" className={styles.requirements}>
+            {zh ? "Apple 芯片 · macOS 26.2 或更新版本" : "Apple silicon · macOS 26.2 or later"}
+          </a>
         </div>
         <GoOnDemo key={lang} />
       </div>
@@ -186,11 +199,18 @@ export function GoOn() {
         <Image src={goOnProject.icon.src} alt="" width={66} height={66} />
         <div>
           <h2 id="availability-title">{zh ? "下文 Mac 版" : "Go On for Mac"}</h2>
-          <p>{zh ? "新版尚未开放下载。下方的旧版「片刻」界面和功能与上图不同。" : "Go On is still in preview. The older app, Pianke, is available below. Its features and interface differ from the screenshots."}</p>
-          <span>{zh ? "Apple 芯片 · macOS 26.2 或更新版本" : "Apple silicon · macOS 26.2 or later"}</span>
-          <a href={previousRelease} className={styles.legacy}>
-            {zh ? "下载旧版「片刻」 0.24.0" : "Download Pianke 0.24.0 (legacy)"}<ArrowUpRight size={16} aria-hidden="true" />
-          </a>
+          <p>{zh
+            ? "安装包沿用 Pianke 这个名字。打开后，把「下文」拖进「应用程序」。"
+            : "Open the Pianke disk image and drag Go On to Applications."}</p>
+          <DownloadLink href={versionedDownload}>
+            {zh ? `下载 ${macVersion}` : `Download ${macVersion}`}
+          </DownloadLink>
+          <span>{zh
+            ? "Apple 芯片 · macOS 26.2 或更新版本 · 已通过 Apple 公证"
+            : "Apple silicon · macOS 26.2 or later · Notarized by Apple"}</span>
+          <p>{zh
+            ? "已经装了「片刻」？先用 ⌘Q 退出多开的副本，再从「片刻」菜单选择「检查更新…」。资料库会保留，文件名可能仍是「片刻.app」，不用再装一份。"
+            : "Already using Pianke (片刻)? Quit any extra copies with ⌘Q and choose “检查更新…” (Check for Updates) from the 片刻 menu. Your library stays in place. The file may still be called 片刻.app after the update."}</p>
         </div>
       </section>
       <Link className={styles.back} href="/projects/"><ArrowLeft size={16} aria-hidden="true" />{zh ? "全部项目" : "All projects"}</Link>
