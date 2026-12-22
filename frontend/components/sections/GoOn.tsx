@@ -11,7 +11,7 @@ import styles from "./GoOn.module.css";
 
 // The main link follows new releases. A numbered download must keep serving the exact build.
 const macDownload = "https://download.waynewangyuxuan.com/pianke/Pianke.dmg";
-const macVersion = "0.25.1";
+const macVersion = "0.26.0";
 const versionedDownload = `https://download.waynewangyuxuan.com/pianke/Pianke-${macVersion}.dmg`;
 
 const screens = [
